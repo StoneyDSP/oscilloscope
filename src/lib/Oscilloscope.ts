@@ -382,12 +382,17 @@ class Oscilloscope {
   }
 
   // ---- Optional quick keyboard controls (feel free to remove)
-  protected onKey(e: KeyboardEvent) {
-    if (e.key === "1") this.mode = "LR";
-    if (e.key === "2") this.mode = "L+R";
-    if (e.key === "3") this.mode = "L-R";
-    if (e.key === "4") this.mode = "XY";
-    if (e.key === "5") this.mode = "MS_XY";
+  protected key(e: KeyboardEvent) {
+    console.debug(
+      `${this.constructor.name}.onKey()`,
+      { ...e, key: e.key },
+      { this: this }
+    );
+    if (e.key === "1") this.setMode("LR");
+    if (e.key === "2") this.setMode("L+R");
+    if (e.key === "3") this.setMode("L-R");
+    if (e.key === "4") this.setMode("XY");
+    if (e.key === "5") this.setMode("MS_XY");
     if (e.key.toLowerCase() === "f") this.freeze = !this.freeze;
     if (e.key.toLowerCase() === "t") this.triggerEnabled = !this.triggerEnabled;
     if (e.key === "[") this.persistence = this.clamp01(this.persistence - 0.05);
@@ -449,6 +454,8 @@ class Oscilloscope {
   private readonly onResize = () => this.resize();
 
   private readonly onFrame = () => this.frame();
+
+  private readonly onKey = (e: KeyboardEvent) => this.key(e);
 
   public static createOscilloscope(
     ctx: AudioContext,
