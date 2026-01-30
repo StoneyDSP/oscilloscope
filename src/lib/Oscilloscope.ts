@@ -127,7 +127,7 @@ class Oscilloscope {
   public setFFTSize(size: Oscilloscope.FFTSize): Oscilloscope {
     this.analyserL.fftSize = size as number;
     this.analyserR.fftSize = size as number;
-    this.binCount = this.analyserL.frequencyBinCount;
+    this.binCount = this.analyserL.fftSize;
     this.L = new Float32Array(this.binCount);
     this.R = new Float32Array(this.binCount);
     this.M = new Float32Array(this.binCount);
