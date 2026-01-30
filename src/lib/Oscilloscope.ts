@@ -59,11 +59,11 @@ class Oscilloscope {
     this.splitter.connect(this.analyserR, 1);
 
     // ---- Buffers (float time domain, [-1..+1])
-    this.binCount = this.analyserL.fftSize; // time-domain length for getFloatTimeDomainData
-    this.L = new Float32Array(this.binCount);
-    this.R = new Float32Array(this.binCount);
-    this.M = new Float32Array(this.binCount);
-    this.S = new Float32Array(this.binCount);
+    this.fftSize = this.analyserL.fftSize; // time-domain length for getFloatTimeDomainData
+    this.L = new Float32Array(this.fftSize);
+    this.R = new Float32Array(this.fftSize);
+    this.M = new Float32Array(this.fftSize);
+    this.S = new Float32Array(this.fftSize);
 
     // ---- Canvas
     this.cv = canvasEl;
@@ -127,11 +127,11 @@ class Oscilloscope {
   public setFFTSize(size: Oscilloscope.FFTSize): Oscilloscope {
     this.analyserL.fftSize = size as number;
     this.analyserR.fftSize = size as number;
-    this.binCount = this.analyserL.fftSize;
-    this.L = new Float32Array(this.binCount);
-    this.R = new Float32Array(this.binCount);
-    this.M = new Float32Array(this.binCount);
-    this.S = new Float32Array(this.binCount);
+    this.fftSize = this.analyserL.fftSize;
+    this.L = new Float32Array(this.fftSize);
+    this.R = new Float32Array(this.fftSize);
+    this.M = new Float32Array(this.fftSize);
+    this.S = new Float32Array(this.fftSize);
     return this;
   }
   /**
@@ -194,7 +194,7 @@ class Oscilloscope {
   // MARK: - - protected -
 
   protected computeMidSide(): void {
-    for (let i = 0; i < this.binCount; i++) {
+    for (let i = 0; i < this.fftSize; i++) {
       const l = this.L[i]!;
       const r = this.R[i]!;
       this.M[i] = 0.5 * (l + r);
@@ -206,7 +206,7 @@ class Oscilloscope {
     // Find a rising-edge crossing of "level"
     // Start somewhere early so we get a full window after the trigger.
     // We’ll search up to n/2 for stability.
-    const limit = Math.floor(this.binCount / 2);
+    const limit = Math.floor(this.fftSize / 2);
     for (let i = 1; i < limit; i++) {
       const a = buf[i - 1]!;
       const b = buf[i]!;
@@ -271,11 +271,11 @@ class Oscilloscope {
     const g = this.cv.getContext("2d", { alpha: false })!;
 
     const w = this.cv.width;
-    const slice = w / (this.binCount - 1);
+    const slice = w / (this.fftSize - 1);
 
     g.beginPath();
-    for (let i = 0; i < this.binCount; i++) {
-      const v = buf[(start + i) % this.binCount]!;
+    for (let i = 0; i < this.fftSize; i++) {
+      const v = buf[(start + i) % this.fftSize]!;
       const x = i * slice;
       const y = yCenter - v * yScale;
       if (i === 0) g.moveTo(x, y);
@@ -297,7 +297,7 @@ class Oscilloscope {
     const cy = h / 2;
 
     g.beginPath();
-    for (let i = 0; i < this.binCount; i++) {
+    for (let i = 0; i < this.fftSize; i++) {
       const x = cx + xBuf[i]! * scale;
       const y = cy - yBuf[i]! * scale;
       if (i === 0) g.moveTo(x, y);
@@ -400,7 +400,7 @@ class Oscilloscope {
   }
 
   // ---- Buffers (float time domain, [-1..+1])
-  protected binCount: number; // time-domain length for getFloatTimeDomainData
+  protected fftSize: number; // time-domain length for getFloatTimeDomainData
   protected L: Float32Array<ArrayBuffer>;
   protected R: Float32Array<ArrayBuffer>;
   protected M: Float32Array<ArrayBuffer>;
