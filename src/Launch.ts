@@ -1,4 +1,4 @@
-import { SpectrumAnalyser } from "./lib/SpectrumAnalyser";
+import { Oscilloscope } from "./lib/Oscilloscope";
 import { addAudioWorkletModule } from "./lib/utils/addAudioWorkletModule";
 import { createAudioContext } from "./lib/utils/createAudioContext";
 import { createAudioWorkletNode } from "./lib/utils/createAudioWorkletNode";
@@ -25,7 +25,7 @@ export function Launch(
   const audioWorklet: AudioWorklet = getAudioWorklet(audioContext);
 
   let cv: HTMLCanvasElement | null = null;
-  let spectrum: SpectrumAnalyser | null = null;
+  let scope: Oscilloscope | null = null;
   let master: GainNode | null = null;
   let workletNode: AudioWorkletNode | null = null;
   let started: boolean = false;
@@ -77,26 +77,13 @@ export function Launch(
 
       workletNode.connect(master);
 
-      /// Build spectrum analyzer
-      spectrum = SpectrumAnalyser.createSpectrumAnalyser(
-        audioContext,
-        master,
-        cv
-        // {
-        //   mode: "LR",
-        //   fftSize: 32768,
-        //   minDecibels: -120.0,
-        //   maxDecibels: 12.0,
-        //   smoothingTimeConstant: 0.0,
-        //   persistence: 0.5,
-        // }
-      );
-      spectrum.setFFTSize(32768);
-      spectrum.setFloor(-120.0);
-      spectrum.setCeiling(12.0);
-      spectrum.setSmoothingTimeConstant(0.0); // “integration time 0ms”
-      spectrum.setPersistence(0.5);
-      spectrum.setMode("LR"); // "M" or "LR"
+      scope = Oscilloscope.createOscilloscope(audioContext, master, cv);
+
+      scope.setFFTSize(2048);
+      scope.setTriggerSource("M");
+      scope.setPersistence(0.5);
+      scope.setTriggerEnabled(true);
+      scope.setMode("LR");
 
       master.connect(audioContext.destination);
 
@@ -122,7 +109,7 @@ export function Launch(
     document.removeEventListener("click", onClick);
 
     try {
-      spectrum?.destroy();
+      scope?.destroy();
     } catch (e) {
       console.error(e);
     }
