@@ -27,7 +27,8 @@ export function Launch(
   let cv: HTMLCanvasElement | null = null;
   let scope: Oscilloscope | null = null;
   let master: GainNode | null = null;
-  let workletNode: AudioWorkletNode | null = null;
+  let workletNodeL: AudioWorkletNode | null = null;
+  let workletNodeR: AudioWorkletNode | null = null;
   let started: boolean = false;
 
   // ---- App
@@ -69,21 +70,44 @@ export function Launch(
 
       master = audioContext.createGain();
 
-      workletNode = createAudioWorkletNode(
+      workletNodeL = createAudioWorkletNode(
+        audioContext,
+        name,
+        audioWorkletNodeOptions
+      );
+      workletNodeR = createAudioWorkletNode(
         audioContext,
         name,
         audioWorkletNodeOptions
       );
 
-      workletNode.connect(master);
+      // Route them into a stereo signal
+      const merger = new ChannelMergerNode(audioContext, {
+        numberOfInputs: 2,
+      });
+
+      workletNodeL.connect(merger, 0, 0); // to Left
+      workletNodeR.connect(merger, 0, 1); // to Right
+
+      workletNodeL.parameters.get("frequency")!.value = 100;
+      workletNodeR.parameters.get("frequency")!.value = 220;
+
+      // Now send stereo to your oscilloscope and/or speakers
+      // Example:
+      // merger.connect(scopeNode);
+      // merger.connect(ctx.destination);
+      merger.connect(master);
+
+      // workletNodeL.connect(master);
+      // workletNodeR.connect(master);
 
       scope = Oscilloscope.createOscilloscope(audioContext, master, cv);
 
-      scope.setFFTSize(2048);
-      scope.setTriggerSource("M");
+      scope.setFFTSize(8192);
+      scope.setTriggerSource("L");
       scope.setPersistence(0.5);
       scope.setTriggerEnabled(true);
-      scope.setMode("LR");
+      scope.setMode("XY");
 
       master.connect(audioContext.destination);
 
@@ -114,7 +138,7 @@ export function Launch(
       console.error(e);
     }
     try {
-      workletNode?.disconnect();
+      workletNodeL?.disconnect();
     } catch (e) {
       console.error(e);
     }

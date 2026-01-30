@@ -5,9 +5,9 @@ import {
 } from "#options.json";
 import { Launch } from "./Launch";
 
-import workletUrl from "./processors/white-noise-processor?worker&url";
+import workletUrl from "./processors/multi-wave-osc-processor?worker&url";
 
-void Launch(workletUrl, "white-noise-processor", {
+void Launch(workletUrl, "multi-wave-osc-processor", {
   audioContextOptions: audioContextOptions satisfies AudioContextOptions,
   workletOptions: workletOptions satisfies WorkletOptions,
   audioWorkletNodeOptions:
