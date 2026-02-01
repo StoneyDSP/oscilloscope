@@ -94,19 +94,13 @@ export function Launch(
       };
 
       workletNodeL.parameters.get("frequency")!.value = oscOptions.freq;
-      workletNodeR.parameters.get("frequency")!.value = oscOptions.freq;
+      workletNodeR.parameters.get("frequency")!.value = oscOptions.freq + 0.05;
 
       workletNodeL.parameters.get("wave")!.value = 0;
       workletNodeR.parameters.get("wave")!.value = 3;
 
       // Now send stereo to your oscilloscope and/or speakers
-      // Example:
-      // merger.connect(scopeNode);
-      // merger.connect(ctx.destination);
       merger.connect(master);
-
-      // workletNodeL.connect(master);
-      // workletNodeR.connect(master);
 
       scope = Oscilloscope.createOscilloscope(audioContext, master, cv);
 
