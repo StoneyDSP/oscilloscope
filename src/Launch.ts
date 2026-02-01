@@ -89,8 +89,15 @@ export function Launch(
       workletNodeL.connect(merger, 0, 0); // to Left
       workletNodeR.connect(merger, 0, 1); // to Right
 
-      workletNodeL.parameters.get("frequency")!.value = 100;
-      workletNodeR.parameters.get("frequency")!.value = 220;
+      const oscOptions = {
+        freq: 220,
+      };
+
+      workletNodeL.parameters.get("frequency")!.value = oscOptions.freq;
+      workletNodeR.parameters.get("frequency")!.value = oscOptions.freq;
+
+      workletNodeL.parameters.get("wave")!.value = 0;
+      workletNodeR.parameters.get("wave")!.value = 3;
 
       // Now send stereo to your oscilloscope and/or speakers
       // Example:
@@ -105,9 +112,10 @@ export function Launch(
 
       scope.setFFTSize(8192);
       scope.setTriggerSource("L");
+      scope.setSmoothingTimeConstant(1);
       scope.setPersistence(0.5);
       scope.setTriggerEnabled(true);
-      scope.setMode("XY");
+      scope.setMode("LR");
 
       master.connect(audioContext.destination);
 
@@ -139,6 +147,7 @@ export function Launch(
     }
     try {
       workletNodeL?.disconnect();
+      workletNodeR?.disconnect();
     } catch (e) {
       console.error(e);
     }
