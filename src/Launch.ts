@@ -94,7 +94,8 @@ export function Launch(
       };
 
       workletNodeL.parameters.get("frequency")!.value = oscOptions.freq;
-      workletNodeR.parameters.get("frequency")!.value = oscOptions.freq + 0.05;
+      workletNodeR.parameters.get("frequency")!.value =
+        oscOptions.freq * 1.00125;
 
       workletNodeL.parameters.get("wave")!.value = 0;
       workletNodeR.parameters.get("wave")!.value = 3;
